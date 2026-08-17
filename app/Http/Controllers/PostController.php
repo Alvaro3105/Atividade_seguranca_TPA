@@ -9,16 +9,7 @@ use Illuminate\Http\Request;
 
 class PostController extends Controller
 {
-    /**
-     * Exibe a listagem de todas as músicas.
-     */
-    public function index()
-    {
-        // Eloquent: Busca todas as músicas carregando os dados do álbum correspondente (belongsTo)
-        $posts = Post::with('user')->get();
 
-        return view('posts.index', compact('posts'));
-    }
 
     /**
      * Salva o novo post no banco de dados.
