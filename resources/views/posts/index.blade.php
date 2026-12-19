@@ -1,127 +1,75 @@
 @extends('layouts.app')
 
 @section('content')
-
-    <!-- Verifica se existem músicas cadastradas -->
-    <div class="card">
-        <h2>Criar Novo Post</h2>
-    
-        <form action="{{ route('posts.store') }}" method="POST">
-            @csrf
-    
-            <div class="form-group">
-                <label for="conteudo">O que você está pensando?</label>
-                <textarea name="conteudo" id="conteudo" rows="5" placeholder="Escreva seu post aqui..." required>{{ old('conteudo') }}</textarea>
-                
-                @error('conteudo')
-                    <div class="error">{{ $message }}</div>
-                @enderror
-            </div>
-    
-            <button type="submit">Publicar Post</button>
-            <a href="{{ route('posts.index') }}" class="btn-cancelar">Cancelar</a>
-        </form>
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+        <h1>Posts</h1>
+        <a href="{{ route('posts.create') }}" class="btn btn-primary">+ Novo Post</a>
     </div>
 
     @if ($posts->isEmpty())
-        <div style="background-color: var(--card-bg); border: 1px solid var(--border-color); padding: 40px; text-align: center; border-radius: 12px; margin-top: 20px;">
-            <div style="font-size: 3rem; margin-bottom: 15px;">🎵</div>
-            <h2>Nenhuma post por aqui...</h2>
+        <div style="background-color: var(--card-bg); border: 1px solid var(--border-color); padding: 40px; text-align: center; border-radius: 12px;">
+            <div style="font-size: 3rem; margin-bottom: 15px;">💬</div>
+            <h2>Nenhum post por aqui...</h2>
         </div>
     @else
-        <!-- Lista Geral de Músicas -->
         <div class="songs-list">
             @foreach ($posts as $index => $post)
-                <div class="song-item">
+                <div class="song-item" style="display: block;">
                     <div class="song-details">
                         <span class="song-index">{{ $index + 1 }}</span>
                         <div>
-                            <!-- Título da música -->
                             <span class="song-title">{{ $post->conteudo }}</span>
                             <div class="song-album-info">
-                                Autor: 
-                                @if ($post->user)
-                                    <!-- Link para ir aos detalhes do álbum -->
-                                    {{ $post->user->name }}
-                                @else
-                                    <span style="color: var(--text-muted);">Sem Álbum</span>
-                                @endif
-
-                                @if(auth()->check() && auth()->id() === $post->user_id)
-                                    <form action="{{ route('posts.destroy', $post) }}">
-                                        @method('delete')
-                                        <button type="submit">Deletar</button>
-                                    </form>
-                                    <a href="{{ route('posts.edit', $post) }}">Editar</a>
-                                @endif
-                                @forelse ($post->comentarios as $comentario)
-                                    
-                                @empty
-  
-                                @endforelse 
-                                @else
-                                    <span style="color: var(--text-muted);">Sem Álbum</span>
-                                @endif
+                                Autor: {{ $post->user->name ?? 'Usuário removido' }}
+                                · {{ $post->created_at->format('d/m/Y H:i') }}
                             </div>
                         </div>
                     </div>
-                    
-                    
+
+                    {{-- Só o autor vê os botões de editar e excluir (o controller também confere) --}}
+                    @if (auth()->id() === $post->user_id)
+                        <div class="form-actions" style="justify-content: flex-start; margin-top: 10px;">
+                            <a href="{{ route('posts.edit', $post) }}" class="btn btn-secondary">Editar</a>
+                            <form action="{{ route('posts.destroy', $post) }}" method="POST"
+                                  onsubmit="return confirm('Excluir este post?');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-danger">Excluir</button>
+                            </form>
+                        </div>
+                    @endif
+
+                    <div style="margin-top: 15px; padding-left: 20px; border-left: 2px solid var(--border-color);">
+                        <h4 style="margin-bottom: 10px;">Comentários ({{ $post->comentarios->count() }})</h4>
+
+                        @foreach ($post->comentarios as $comentario)
+                            <div style="margin-bottom: 10px;">
+                                <strong>{{ $comentario->user->name ?? 'Usuário removido' }}</strong>
+                                <small style="color: var(--text-muted);">{{ $comentario->created_at->format('d/m/Y H:i') }}</small>
+                                <p>{{ $comentario->conteudo }}</p>
+
+                                @if (auth()->id() === $comentario->user_id)
+                                    <form action="{{ route('comentarios.destroy', $comentario) }}" method="POST">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-danger">Excluir comentário</button>
+                                    </form>
+                                @endif
+                            </div>
+                        @endforeach
+
+                        <form action="{{ route('comentarios.store') }}" method="POST" style="margin-top: 10px;">
+                            @csrf
+                            <input type="hidden" name="post_id" value="{{ $post->id }}">
+                            <div class="form-group">
+                                <textarea name="conteudo" class="form-control" rows="2" maxlength="500"
+                                          placeholder="Escreva um comentário..." required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Comentar</button>
+                        </form>
+                    </div>
                 </div>
             @endforeach
         </div>
     @endif
-
-    @if(auth()->check())
-    <form action="{{ route('comentarios.store') }}" method="POST">
-        @csrf
-
-        <input type="hidden" name="post_id" value="{{ $post->id }}">
-
-        <textarea
-            name="conteudo"
-            class="form-control"
-            placeholder="Escreva um comentário..."
-            required
-        ></textarea>
-
-        <button type="submit" class="btn btn-primary mt-2">
-            Comentar
-        </button>
-    </form>
-@endif
-
-<h5 class="mt-3">Comentários</h5>
-
-@foreach($post->comentarios as $comentario)
-
-    <div class="card mt-2">
-        <div class="card-body">
-
-            <strong>{{ $comentario->user->name }}</strong>
-
-            <p>{{ $comentario->conteudo }}</p>
-
-            <small>{{ $comentario->created_at->format('d/m/Y H:i') }}</small>
-
-            @if(auth()->id() == $comentario->user_id)
-                <form action="{{ route('comentarios.destroy', $comentario) }}"
-                      method="POST"
-                      class="mt-2">
-
-                    @csrf
-                    @method('DELETE')
-
-                    <button class="btn btn-danger btn-sm">
-                        Deletar Comentário
-                    </button>
-
-                </form>
-            @endif
-
-        </div>
-    </div>
-
-@endforeach
-
 @endsection

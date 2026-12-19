@@ -26,12 +26,7 @@ Route::get('/', function () {
 Route::resource('albuns', AlbumController::class);
 Route::resource('musicas', MusicaController::class);
 
-// --- ROTAS DO SISTEMA DE POSTS (Plano de Aula: O Crachá e a Chave) ---
-// Estado Inicial: Vulnerável (Sem middleware 'auth' ativo). Visitantes podem acessar e manipular posts.
-
-// SPRINT 1: Para proteger todas as rotas do CRUD de posts, os alunos devem comentar a linha acima 
-// e descomentar a linha abaixo (ativando o middleware 'auth'):
-// Route::resource('posts', PostController::class)->middleware('auth');
+// Rotas de posts: protegidas pelo middleware 'auth' no grupo abaixo (Sprint 1 concluída).
 
 Route::get('/dashboard', function () {
     return view('dashboard');

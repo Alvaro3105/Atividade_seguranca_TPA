@@ -10,7 +10,8 @@ class ComentarioController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'conteudo' => 'required|string'
+            'conteudo' => 'required|string|max:500',
+            'post_id'  => 'required|exists:posts,id',
         ]);
 
         Comentario::create([

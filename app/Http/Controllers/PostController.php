@@ -9,7 +9,13 @@ use Illuminate\Http\Request;
 
 class PostController extends Controller
 {
-
+    /**
+     * Exibe o formulário de criação de post.
+     */
+    public function create()
+    {
+        return view('posts.create');
+    }
 
     /**
      * Salva o novo post no banco de dados.
@@ -38,7 +44,6 @@ class PostController extends Controller
  
     public function edit(Post $post)
     {
-        $post = Post::findOrFail($post->id);
         if ($post->user_id != auth()->id()) {
             return redirect()->route('posts.index')->with('error','Não foi possível realizar a operação');
         }
@@ -80,10 +85,13 @@ class PostController extends Controller
         return redirect()->route('posts.index')->with('success', 'Post deletado com sucesso!');
     }
 
+    /**
+     * Lista os posts com autor e comentários (carregados antecipadamente).
+     */
     public function index()
-{
-    $posts = Post::with('comentarios.user')->get();
+    {
+        $posts = Post::with(['user', 'comentarios.user'])->latest()->get();
 
-    return view('posts.index', compact('posts'));
-}
+        return view('posts.index', compact('posts'));
+    }
 }
